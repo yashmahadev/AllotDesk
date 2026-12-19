@@ -1,0 +1,8 @@
+{
+  "name": "Remix IPO Ledger India",
+  "description": "Multi-account and UPI ID tracker for Indian Mainboard \u0026 SME IPOs with date-wise lifecycle tracking, UPI mandate \u0026 blocked capital monitoring, and listing gain P\u0026L ledger.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

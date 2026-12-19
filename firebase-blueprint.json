@@ -1,0 +1,312 @@
+{
+  "entities": {
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "Root workspace profile for an authenticated investor holding global capital settings.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the workspace owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customTotalCapitalRs": {
+          "type": "number",
+          "description": "Optional user-defined total IPO capital pool in INR."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last workspace update."
+        }
+      },
+      "required": ["ownerId", "customTotalCapitalRs", "updatedAt"]
+    },
+    "UpiMasterItem": {
+      "title": "UpiMasterItem",
+      "description": "Saved UPI ID handle and allocated bank capital limit in the user's UPI Master.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "upiId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "bankName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "totalCapitalLimitRs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      },
+      "required": ["id", "ownerId", "upiId", "bankName", "totalCapitalLimitRs", "createdAt"]
+    },
+    "AccountProfile": {
+      "title": "AccountProfile",
+      "description": "Saved Demat Account profile in the user's Accounts Master.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "broker": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "upiId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      },
+      "required": ["id", "ownerId", "nickname", "broker", "upiId", "createdAt"]
+    },
+    "CustomIpoEvent": {
+      "title": "CustomIpoEvent",
+      "description": "Custom or overridden IPO event details saved by the user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "board": {
+          "type": "string",
+          "enum": ["Mainboard", "SME"]
+        },
+        "issuePrice": {
+          "type": "number"
+        },
+        "lotSize": {
+          "type": "number"
+        },
+        "gmpRs": {
+          "type": "number"
+        },
+        "listingPriceRs": {
+          "type": "number"
+        },
+        "registrar": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "openDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "closeDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "allotmentDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "refundDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "listingDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "symbol",
+        "board",
+        "issuePrice",
+        "lotSize",
+        "gmpRs",
+        "listingPriceRs",
+        "registrar",
+        "openDate",
+        "closeDate",
+        "allotmentDate",
+        "refundDate",
+        "listingDate"
+      ]
+    },
+    "IpoApplication": {
+      "title": "IpoApplication",
+      "description": "IPO application entry linking an IPO, a Demat account from Master, and a UPI ID from Master.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ipoId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "accountId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "upiIdUsed": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Retail", "sHNI", "bHNI", "Employee", "Shareholder"]
+        },
+        "lotsApplied": {
+          "type": "number"
+        },
+        "lotsAllotted": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "MANDATE_PENDING",
+            "MANDATE_APPROVED",
+            "ALLOTTED",
+            "NOT_ALLOTTED_REFUND_PENDING",
+            "REFUNDED",
+            "LISTED_HOLDING",
+            "LISTED_SOLD"
+          ]
+        },
+        "appliedDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "exitPriceRs": {
+          "type": "number"
+        },
+        "remarks": {
+          "type": "string",
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "ipoId",
+        "accountId",
+        "upiIdUsed",
+        "category",
+        "lotsApplied",
+        "lotsAllotted",
+        "status",
+        "appliedDate",
+        "exitPriceRs",
+        "remarks"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserWorkspace" },
+      "description": "Root user workspace document storing global capital pool preferences."
+    },
+    "/users/{userId}/upiMaster/{upiDocId}": {
+      "schema": { "$ref": "#/entities/UpiMasterItem" },
+      "description": "User's saved UPI IDs and bank balance limits."
+    },
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/AccountProfile" },
+      "description": "User's saved Demat Account profiles."
+    },
+    "/users/{userId}/customIpos/{ipoId}": {
+      "schema": { "$ref": "#/entities/CustomIpoEvent" },
+      "description": "User's custom or edited IPO events."
+    },
+    "/users/{userId}/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/IpoApplication" },
+      "description": "User's IPO applications across Demat accounts and UPI IDs."
+    }
+  }
+}

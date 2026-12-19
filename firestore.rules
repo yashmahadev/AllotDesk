@@ -1,0 +1,287 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global Safety Net (Default-Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Hardened Global Primitives
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidIsoDate(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function hasActiveParentWorkspace(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)) &&
+        get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+    }
+
+    // Validation Blueprints (Pillar 2)
+    function isValidUserWorkspace(data, userId) {
+      return data.keys().hasAll(['ownerId', 'customTotalCapitalRs', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerId', 'customTotalCapitalRs', 'updatedAt']) &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId == request.auth.uid &&
+        data.ownerId == userId &&
+        data.customTotalCapitalRs is number &&
+        data.customTotalCapitalRs >= 0 &&
+        data.customTotalCapitalRs <= 10000000000 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidUpiMasterItem(data, userId, upiDocId) {
+      return data.keys().hasAll(['id', 'ownerId', 'upiId', 'bankName', 'totalCapitalLimitRs', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'upiId', 'bankName', 'totalCapitalLimitRs', 'createdAt']) &&
+        isValidId(data.id) &&
+        data.id == upiDocId &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId == request.auth.uid &&
+        data.ownerId == userId &&
+        data.upiId is string &&
+        data.upiId.size() >= 3 &&
+        data.upiId.size() <= 100 &&
+        data.bankName is string &&
+        data.bankName.size() >= 1 &&
+        data.bankName.size() <= 100 &&
+        data.totalCapitalLimitRs is number &&
+        data.totalCapitalLimitRs >= 0 &&
+        data.totalCapitalLimitRs <= 10000000000 &&
+        isValidIsoDate(data.createdAt);
+    }
+
+    function isValidAccountProfile(data, userId, accountId) {
+      return data.keys().hasAll(['id', 'ownerId', 'nickname', 'broker', 'upiId', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'nickname', 'broker', 'upiId', 'createdAt']) &&
+        isValidId(data.id) &&
+        data.id == accountId &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId == request.auth.uid &&
+        data.ownerId == userId &&
+        data.nickname is string &&
+        data.nickname.size() >= 1 &&
+        data.nickname.size() <= 100 &&
+        data.broker is string &&
+        data.broker.size() >= 1 &&
+        data.broker.size() <= 60 &&
+        data.upiId is string &&
+        data.upiId.size() >= 3 &&
+        data.upiId.size() <= 100 &&
+        isValidIsoDate(data.createdAt);
+    }
+
+    function isValidCustomIpoEvent(data, userId, ipoId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'symbol', 'board', 'issuePrice', 'lotSize',
+          'gmpRs', 'listingPriceRs', 'registrar', 'openDate', 'closeDate',
+          'allotmentDate', 'refundDate', 'listingDate'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'symbol', 'board', 'issuePrice', 'lotSize',
+          'gmpRs', 'listingPriceRs', 'registrar', 'openDate', 'closeDate',
+          'allotmentDate', 'refundDate', 'listingDate'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == ipoId &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId == request.auth.uid &&
+        data.ownerId == userId &&
+        data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 150 &&
+        data.symbol is string &&
+        data.symbol.size() >= 1 &&
+        data.symbol.size() <= 30 &&
+        data.board is string &&
+        data.board.size() <= 20 &&
+        (data.board == 'Mainboard' || data.board == 'SME') &&
+        data.issuePrice is number &&
+        data.issuePrice > 0 &&
+        data.issuePrice <= 1000000 &&
+        data.lotSize is number &&
+        data.lotSize >= 1 &&
+        data.lotSize <= 1000000 &&
+        data.gmpRs is number &&
+        data.gmpRs >= -100000 &&
+        data.gmpRs <= 1000000 &&
+        data.listingPriceRs is number &&
+        data.listingPriceRs >= 0 &&
+        data.listingPriceRs <= 1000000 &&
+        data.registrar is string &&
+        data.registrar.size() >= 1 &&
+        data.registrar.size() <= 100 &&
+        isValidIsoDate(data.openDate) &&
+        isValidIsoDate(data.closeDate) &&
+        isValidIsoDate(data.allotmentDate) &&
+        isValidIsoDate(data.refundDate) &&
+        isValidIsoDate(data.listingDate);
+    }
+
+    function isValidIpoApplication(data, userId, applicationId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'ipoId', 'accountId', 'upiIdUsed', 'category',
+          'lotsApplied', 'lotsAllotted', 'status', 'appliedDate', 'exitPriceRs', 'remarks'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'ipoId', 'accountId', 'upiIdUsed', 'category',
+          'lotsApplied', 'lotsAllotted', 'status', 'appliedDate', 'exitPriceRs', 'remarks'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == applicationId &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId == request.auth.uid &&
+        data.ownerId == userId &&
+        isValidId(data.ipoId) &&
+        isValidId(data.accountId) &&
+        data.upiIdUsed is string &&
+        data.upiIdUsed.size() >= 3 &&
+        data.upiIdUsed.size() <= 100 &&
+        data.category is string &&
+        data.category.size() <= 20 &&
+        (data.category == 'Retail' || data.category == 'sHNI' || data.category == 'bHNI' || data.category == 'Employee' || data.category == 'Shareholder') &&
+        data.lotsApplied is number &&
+        data.lotsApplied >= 1 &&
+        data.lotsApplied <= 10000 &&
+        data.lotsAllotted is number &&
+        data.lotsAllotted >= 0 &&
+        data.lotsAllotted <= 10000 &&
+        data.status is string &&
+        data.status.size() <= 40 &&
+        (
+          data.status == 'MANDATE_PENDING' ||
+          data.status == 'MANDATE_APPROVED' ||
+          data.status == 'ALLOTTED' ||
+          data.status == 'NOT_ALLOTTED_REFUND_PENDING' ||
+          data.status == 'REFUNDED' ||
+          data.status == 'LISTED_HOLDING' ||
+          data.status == 'LISTED_SOLD'
+        ) &&
+        isValidIsoDate(data.appliedDate) &&
+        data.exitPriceRs is number &&
+        data.exitPriceRs >= 0 &&
+        data.exitPriceRs <= 1000000 &&
+        data.remarks is string &&
+        data.remarks.size() <= 300;
+    }
+
+    // Collection 1: Root User Workspace (/users/{userId})
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId) && (resource == null || existing().ownerId == request.auth.uid);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserWorkspace(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(userId) && isValidUserWorkspace(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['customTotalCapitalRs', 'updatedAt']);
+      allow delete: if false;
+
+      // Subcollection 1: UPI IDs Master (/users/{userId}/upiMaster/{upiDocId})
+      match /upiMaster/{upiDocId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(upiDocId) &&
+          existing().ownerId == request.auth.uid && hasActiveParentWorkspace(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && hasActiveParentWorkspace(userId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(upiDocId) &&
+          isValidUpiMasterItem(incoming(), userId, upiDocId) && hasActiveParentWorkspace(userId);
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(upiDocId) &&
+          isValidUpiMasterItem(incoming(), userId, upiDocId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['upiId', 'bankName', 'totalCapitalLimitRs']) &&
+          hasActiveParentWorkspace(userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(upiDocId) &&
+          existing().ownerId == request.auth.uid && hasActiveParentWorkspace(userId);
+      }
+
+      // Subcollection 2: Demat Accounts Master (/users/{userId}/accounts/{accountId})
+      match /accounts/{accountId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(accountId) &&
+          existing().ownerId == request.auth.uid && hasActiveParentWorkspace(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && hasActiveParentWorkspace(userId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(accountId) &&
+          isValidAccountProfile(incoming(), userId, accountId) && hasActiveParentWorkspace(userId);
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(accountId) &&
+          isValidAccountProfile(incoming(), userId, accountId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'broker', 'upiId']) &&
+          hasActiveParentWorkspace(userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(accountId) &&
+          existing().ownerId == request.auth.uid && hasActiveParentWorkspace(userId);
+      }
+
+      // Subcollection 3: Custom IPO Events (/users/{userId}/customIpos/{ipoId})
+      match /customIpos/{ipoId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(ipoId) &&
+          existing().ownerId == request.auth.uid && hasActiveParentWorkspace(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && hasActiveParentWorkspace(userId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(ipoId) &&
+          isValidCustomIpoEvent(incoming(), userId, ipoId) && hasActiveParentWorkspace(userId);
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(ipoId) &&
+          isValidCustomIpoEvent(incoming(), userId, ipoId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'symbol', 'board', 'issuePrice', 'lotSize', 'gmpRs',
+            'listingPriceRs', 'registrar', 'openDate', 'closeDate',
+            'allotmentDate', 'refundDate', 'listingDate'
+          ]) &&
+          hasActiveParentWorkspace(userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(ipoId) &&
+          existing().ownerId == request.auth.uid && hasActiveParentWorkspace(userId);
+      }
+
+      // Subcollection 4: IPO Applications (/users/{userId}/applications/{applicationId})
+      match /applications/{applicationId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(applicationId) &&
+          existing().ownerId == request.auth.uid && hasActiveParentWorkspace(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && hasActiveParentWorkspace(userId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(applicationId) &&
+          isValidIpoApplication(incoming(), userId, applicationId) && hasActiveParentWorkspace(userId);
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(applicationId) &&
+          isValidIpoApplication(incoming(), userId, applicationId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().ipoId == existing().ipoId &&
+          incoming().accountId == existing().accountId &&
+          incoming().appliedDate == existing().appliedDate &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'upiIdUsed', 'category', 'lotsApplied', 'lotsAllotted',
+            'status', 'exitPriceRs', 'remarks'
+          ]) &&
+          hasActiveParentWorkspace(userId);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(applicationId) &&
+          existing().ownerId == request.auth.uid && hasActiveParentWorkspace(userId);
+      }
+    }
+  }
+}
