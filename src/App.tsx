@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BarChart3,
   Calendar,
   CalendarDays,
   ClipboardList,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 import { AccountsAndUpiView } from './components/AccountsAndUpiView';
 import { AddEditIpoModal } from './components/AddEditIpoModal';
+import { AnalyticsView } from './components/AnalyticsView';
 import { ApplicationsMatrixView } from './components/ApplicationsMatrixView';
 import { BatchApplyModal } from './components/BatchApplyModal';
 import { IpoBoardView } from './components/IpoBoardView';
@@ -56,7 +58,7 @@ import {
 } from './utils/ipoCalculations';
 import { fetchLiveIpoGmpWithFallback } from './utils/liveInvestorGain';
 
-type ActiveTab = 'timeline' | 'ipos' | 'applications' | 'accounts';
+type ActiveTab = 'timeline' | 'ipos' | 'applications' | 'analytics' | 'accounts';
 
 // v2 keys ensure all old v1 dummy data is cleared automatically
 const STORAGE_KEYS = {
@@ -1059,7 +1061,7 @@ export default function App() {
           AllotDesk
         </a>
 
-        {/* Zone 2: 4 concise single-line text navigation links (Desktop/Tablet) */}
+        {/* Zone 2: 5 concise single-line text navigation links (Desktop/Tablet) */}
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400">
           <button
             type="button"
@@ -1093,6 +1095,17 @@ export default function App() {
             }`}
           >
             Applications ({applications.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('analytics')}
+            className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
+              activeTab === 'analytics'
+                ? 'border-blue-600 text-slate-900 dark:text-white font-semibold'
+                : 'border-transparent hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            Analytics
           </button>
           <button
             type="button"
@@ -1391,6 +1404,19 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'analytics' && (
+          <AnalyticsView
+            ipos={ipos}
+            accounts={accounts}
+            upiMaster={upiMaster}
+            applications={applications}
+            referenceDateIso={referenceDateIso}
+            isDark={isDark}
+            onGoToIpoBoard={() => setActiveTab('ipos')}
+            onExportSuccess={showToast}
+          />
+        )}
+
         {activeTab === 'accounts' && (
           <AccountsAndUpiView
             accounts={accounts}
@@ -1443,7 +1469,7 @@ export default function App() {
       {/* Fixed Thumb-Friendly Bottom Tab Bar (Mobile only) */}
       <nav
         aria-label="Mobile Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-4 items-center pt-1 pb-safe"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 items-center pt-1 pb-safe"
       >
         {[
           {
@@ -1453,13 +1479,18 @@ export default function App() {
           },
           {
             id: 'ipos' as ActiveTab,
-            label: `IPOs (${ipos.length})`,
+            label: 'IPOs',
             icon: TrendingUp,
           },
           {
             id: 'applications' as ActiveTab,
-            label: `Applied (${applications.length})`,
+            label: 'Applied',
             icon: ClipboardList,
+          },
+          {
+            id: 'analytics' as ActiveTab,
+            label: 'Stats',
+            icon: BarChart3,
           },
           {
             id: 'accounts' as ActiveTab,

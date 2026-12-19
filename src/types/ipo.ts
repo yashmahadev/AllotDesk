@@ -139,3 +139,140 @@ export interface AccountPerformanceSummary {
   realizedAndUnrealizedGainRs: number;
   totalAllottedCapitalRs: number;
 }
+
+export type AnalyticsTimeRange = 'ALL' | 'THIS_YEAR' | 'LAST_90D' | 'LAST_30D';
+
+export interface AnalyticsAccountStat {
+  accountId: string;
+  nickname: string;
+  broker: string;
+  totalApplied: number;
+  uniqueIposApplied: number;
+  allotted: number;
+  sold: number;
+  holding: number;
+  rejected: number;
+  awaiting: number;
+  mandatePending: number;
+  decided: number;
+  hitRatePercent: number;
+  lotsApplied: number;
+  lotsAllotted: number;
+  totalAppliedCapitalRs: number;
+  totalAllottedCapitalRs: number;
+  realizedPnLRs: number;
+  unrealizedPnLRs: number;
+  netPnLRs: number;
+  grossProfitRs: number;
+  grossLossRs: number;
+  roiPercent: number;
+}
+
+export interface AnalyticsIpoStat {
+  ipo: IpoEvent;
+  accountsApplied: number;
+  allotted: number;
+  rejected: number;
+  awaiting: number;
+  decided: number;
+  hitRatePercent: number;
+  investedRs: number;
+  netPnLRs: number;
+  roiPercent: number;
+  isEstimatedFromGmp: boolean;
+  sortDate: string;
+}
+
+export interface AnalyticsSegmentStat {
+  label: string;
+  applied: number;
+  allotted: number;
+  rejected: number;
+  awaiting: number;
+  hitRatePercent: number;
+  investedRs: number;
+  netPnLRs: number;
+  roiPercent: number;
+}
+
+export interface AnalyticsTimelinePoint {
+  date: string;
+  label: string;
+  ipoName: string;
+  symbol: string;
+  pnlRs: number;
+  cumulativePnLRs: number;
+}
+
+export interface AnalyticsMonthlyPoint {
+  monthKey: string;
+  label: string;
+  applied: number;
+  allotted: number;
+  rejected: number;
+  netPnLRs: number;
+}
+
+export interface AnalyticsUpiStat {
+  upiId: string;
+  bankName: string;
+  applied: number;
+  allotted: number;
+  rejected: number;
+  awaiting: number;
+  hitRatePercent: number;
+  netPnLRs: number;
+}
+
+export interface AnalyticsStatusSlice {
+  key: string;
+  name: string;
+  value: number;
+  color: string;
+}
+
+export interface AnalyticsSummary {
+  totalApplications: number;
+  uniqueIposApplied: number;
+  uniqueAccountsUsed: number;
+  allottedCount: number;
+  soldCount: number;
+  holdingCount: number;
+  allottedPendingListingCount: number;
+  rejectedCount: number;
+  refundPendingCount: number;
+  refundedCount: number;
+  awaitingCount: number;
+  mandatePendingCount: number;
+  mandateApprovedCount: number;
+  decidedCount: number;
+  hitRatePercent: number;
+  totalLotsApplied: number;
+  totalLotsAllotted: number;
+  totalAppliedCapitalRs: number;
+  totalAllottedCapitalRs: number;
+  realizedPnLRs: number;
+  unrealizedPnLRs: number;
+  netPnLRs: number;
+  grossProfitRs: number;
+  grossLossRs: number;
+  winningAllotmentsCount: number;
+  losingAllotmentsCount: number;
+  overallRoiPercent: number;
+  avgGainPerAllottedRs: number;
+  bestAccountMostAllotted: AnalyticsAccountStat | null;
+  worstAccountLeastAllotted: AnalyticsAccountStat | null;
+  bestAccountHighestPnL: AnalyticsAccountStat | null;
+  worstAccountLowestPnL: AnalyticsAccountStat | null;
+  bestAccountHitRate: AnalyticsAccountStat | null;
+  bestIpo: AnalyticsIpoStat | null;
+  worstIpo: AnalyticsIpoStat | null;
+  accountStats: AnalyticsAccountStat[];
+  ipoStats: AnalyticsIpoStat[];
+  boardStats: AnalyticsSegmentStat[];
+  categoryStats: AnalyticsSegmentStat[];
+  upiStats: AnalyticsUpiStat[];
+  statusSlices: AnalyticsStatusSlice[];
+  pnlTimeline: AnalyticsTimelinePoint[];
+  monthlySeries: AnalyticsMonthlyPoint[];
+}
