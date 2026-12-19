@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calendar,
+  CalendarDays,
+  ClipboardList,
   Cloud,
   CloudOff,
   Download,
@@ -8,6 +10,8 @@ import {
   Moon,
   RefreshCw,
   Sun,
+  TrendingUp,
+  Wallet,
 } from 'lucide-react';
 import { AccountsAndUpiView } from './components/AccountsAndUpiView';
 import { AddEditIpoModal } from './components/AddEditIpoModal';
@@ -1042,7 +1046,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       {/* Strict 3-Zone Top Navigation Bar Contract */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-8 px-6 py-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs border-b border-slate-200 dark:border-slate-800">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-4 md:gap-8 px-4 sm:px-6 h-14 md:h-auto md:py-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs border-b border-slate-200 dark:border-slate-800">
         {/* Zone 1: Single text element wordmark */}
         <a
           href="#top"
@@ -1055,8 +1059,8 @@ export default function App() {
           AllotDesk
         </a>
 
-        {/* Zone 2: 4 concise single-line text navigation links */}
-        <nav className="flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400 overflow-x-auto">
+        {/* Zone 2: 4 concise single-line text navigation links (Desktop/Tablet) */}
+        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400">
           <button
             type="button"
             onClick={() => setActiveTab('timeline')}
@@ -1099,7 +1103,7 @@ export default function App() {
                 : 'border-transparent hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            Accounts &amp; UPI Master ({accounts.length}/{upiMaster.length})
+            Accounts &amp; UPI ({accounts.length}/{upiMaster.length})
           </button>
         </nav>
 
@@ -1111,7 +1115,7 @@ export default function App() {
               setEditingIpo(null);
               setIsAddEditIpoOpen(true);
             }}
-            className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[38px] md:min-h-0 px-3.5 sm:px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.98] rounded-lg transition-all whitespace-nowrap shrink-0"
           >
             + Add IPO
           </button>
@@ -1120,27 +1124,27 @@ export default function App() {
 
       {/* Toast Notification Banner */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg border border-slate-700 dark:border-slate-300">
+        <div className="fixed bottom-20 md:bottom-5 left-4 right-4 md:left-auto md:right-5 z-50 px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg border border-slate-700 dark:border-slate-300 text-center md:text-left">
           {toastMessage}
         </div>
       )}
 
-      {/* Main Content Container (1440px Baseline Presence) */}
-      <main className="flex-1 w-full max-w-[1380px] mx-auto px-4 sm:px-6 py-6 space-y-6">
+      {/* Main Content Container (1440px Baseline Presence + Mobile Safe Padding) */}
+      <main className="flex-1 w-full max-w-[1380px] mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-8 space-y-5 sm:space-y-6">
         {/* Workspace Context Toolbar & Stage-Wise Money / Capital Balance KPI Strip */}
         <section className="space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+              <h1 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight text-balance">
                 Live IPO, Multi-Account &amp; Capital Stage Tracker
               </h1>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
                 Live Indian IPO schedule · {accounts.length} Demat Accounts &amp;{' '}
                 {upiMaster.length} UPI IDs in Master
                 {lastLiveSyncInfo && (
                   <span className="text-emerald-700 dark:text-emerald-400 font-medium">
                     {' '}
-                    · InvestorGain Live GMP Synced ({lastLiveSyncInfo.count} IPOs @{' '}
+                    · InvestorGain Synced ({lastLiveSyncInfo.count} IPOs @{' '}
                     {lastLiveSyncInfo.timeLabel})
                   </span>
                 )}
@@ -1151,9 +1155,9 @@ export default function App() {
             <div className="flex flex-wrap items-center gap-2">
               {/* Firebase Multi-Device Cloud Sync Control */}
               {currentUser ? (
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-blue-800 dark:text-blue-200 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/80 rounded-lg">
+                <div className="inline-flex items-center gap-2 min-h-[38px] sm:min-h-0 px-3 py-1.5 text-xs font-medium text-blue-800 dark:text-blue-200 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/80 rounded-lg max-w-full">
                   <Cloud className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-                  <span className="truncate max-w-[170px]">
+                  <span className="truncate max-w-[160px] sm:max-w-[180px]">
                     {isCloudConnecting
                       ? 'Syncing Cloud...'
                       : `Synced: ${
@@ -1166,19 +1170,20 @@ export default function App() {
                     type="button"
                     onClick={handleGoogleSignOut}
                     title="Sign out of Firebase Cloud Sync"
-                    className="inline-flex items-center gap-1 pl-1.5 ml-0.5 border-l border-blue-200 dark:border-blue-800 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
+                    aria-label="Sign out of Firebase Cloud Sync"
+                    className="inline-flex items-center justify-center p-1 pl-1.5 ml-0.5 border-l border-blue-200 dark:border-blue-800 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
                   >
-                    <LogOut className="w-3 h-3" />
+                    <LogOut className="w-3.5 h-3.5" />
                   </button>
                 </div>
               ) : (
                 <button
                   type="button"
                   onClick={handleGoogleSignIn}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/70 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-0 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/70 rounded-lg transition-colors whitespace-nowrap shrink-0"
                 >
                   <CloudOff className="w-3.5 h-3.5" />
-                  <span>Connect Google Cloud Sync</span>
+                  <span>Cloud Sync</span>
                 </button>
               )}
 
@@ -1186,7 +1191,7 @@ export default function App() {
                 type="button"
                 disabled={isSyncingLiveGmp}
                 onClick={() => syncLiveInvestorGainData(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 rounded-lg transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-0 px-3 py-1.5 text-xs font-medium text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 rounded-lg transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${
@@ -1194,19 +1199,18 @@ export default function App() {
                   }`}
                 />
                 <span>
-                  {isSyncingLiveGmp
-                    ? 'Fetching Live GMP...'
-                    : 'Sync Live GMP'}
+                  {isSyncingLiveGmp ? 'Fetching GMP...' : 'Sync GMP'}
                 </span>
               </button>
 
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs">
-                <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                <span className="text-slate-500 dark:text-slate-400">
-                  Tracking Date:
+              <div className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-0 px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs">
+                <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                <span className="hidden sm:inline text-slate-500 dark:text-slate-400">
+                  Date:
                 </span>
                 <input
                   type="date"
+                  aria-label="Tracking Date"
                   value={referenceDateIso}
                   onChange={(e) =>
                     setReferenceDateIso(e.target.value || getTodayIso())
@@ -1227,49 +1231,50 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-0 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Export CSV</span>
+                <span className="hidden sm:inline">Export CSV</span>
+                <span className="sm:hidden">CSV</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setIsDark((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-0 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
                 aria-label="Toggle Light or Dark Theme"
               >
                 {isDark ? (
                   <>
                     <Sun className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Light</span>
+                    <span className="hidden sm:inline">Light</span>
                   </>
                 ) : (
                   <>
                     <Moon className="w-3.5 h-3.5 text-slate-600" />
-                    <span>Dark</span>
+                    <span className="hidden sm:inline">Dark</span>
                   </>
                 )}
               </button>
             </div>
           </div>
 
-          {/* 4-Column Stage-Wise Money & Capital Liquidity KPI Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* 4-Column Stage-Wise Money & Capital Liquidity KPI Strip (2x2 on Mobile) */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             {/* KPI 1: Total Capital Pool & Remaining Available Balance */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-              <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-                <span>Remaining Available Balance</span>
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-4">
+              <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span>Available Balance</span>
                 <button
                   type="button"
                   onClick={() => setActiveTab('accounts')}
-                  className="text-blue-600 dark:text-blue-400 hover:underline text-[11px]"
+                  className="text-blue-600 dark:text-blue-400 hover:underline text-[11px] whitespace-nowrap"
                 >
-                  Set Capital →
+                  Set →
                 </button>
               </div>
               <div
-                className={`mt-1.5 font-mono tabular-nums text-2xl font-bold ${
+                className={`mt-1.5 font-mono tabular-nums text-lg sm:text-2xl font-bold truncate ${
                   capitalBreakdown.remainingAvailableBalanceRs >= 0
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-rose-600 dark:text-rose-400'
@@ -1277,25 +1282,25 @@ export default function App() {
               >
                 {formatInr(capitalBreakdown.remainingAvailableBalanceRs)}
               </div>
-              <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-                Total Capital Pool: {formatInr(capitalBreakdown.totalCapitalPoolRs)}{' '}
-                · Tied Up: {formatInr(capitalBreakdown.totalCommittedOrBlockedRs)}
+              <div className="mt-1 text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums leading-snug">
+                Pool: {formatInr(capitalBreakdown.totalCapitalPoolRs)} · Tied:{' '}
+                {formatInr(capitalBreakdown.totalCommittedOrBlockedRs)}
               </div>
             </div>
 
             {/* KPI 2: Money Blocked in ASBA / UPI & Mandate Pending */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Money in Active UPI Block &amp; Mandates
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-4">
+              <div className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
+                Blocked &amp; Mandates
               </div>
-              <div className="mt-1.5 font-mono tabular-nums text-2xl font-bold text-slate-900 dark:text-white">
+              <div className="mt-1.5 font-mono tabular-nums text-lg sm:text-2xl font-bold text-slate-900 dark:text-white truncate">
                 {formatInr(
                   capitalBreakdown.stageActiveBlockedRs +
                     capitalBreakdown.stageUnblockPendingRs
                 )}
               </div>
-              <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-                Pending Mandate:{' '}
+              <div className="mt-1 text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums leading-snug">
+                Pending:{' '}
                 <strong className="text-amber-700 dark:text-amber-400">
                   {formatInr(capitalBreakdown.stageMandatePendingRs)}
                 </strong>{' '}
@@ -1304,25 +1309,25 @@ export default function App() {
             </div>
 
             {/* KPI 3: Money Deployed in Allotted IPO Shares */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Money Invested in Allotted IPOs
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-4">
+              <div className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
+                Allotted Invested
               </div>
-              <div className="mt-1.5 font-mono tabular-nums text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+              <div className="mt-1.5 font-mono tabular-nums text-lg sm:text-2xl font-bold text-indigo-600 dark:text-indigo-400 truncate">
                 {formatInr(capitalBreakdown.stageAllottedDeployedRs)}
               </div>
-              <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-                {pnlStats.totalAllottedCount} allotments won ({pnlStats.hitRate}% hit-rate)
+              <div className="mt-1 text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums leading-snug">
+                {pnlStats.totalAllottedCount} won ({pnlStats.hitRate}% hit-rate)
               </div>
             </div>
 
             {/* KPI 4: Net Listing Gain P&L & Refunded Cash */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Cumulative Listing Gain P&amp;L
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-4">
+              <div className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
+                Listing Gain P&amp;L
               </div>
               <div
-                className={`mt-1.5 font-mono tabular-nums text-2xl font-bold ${
+                className={`mt-1.5 font-mono tabular-nums text-lg sm:text-2xl font-bold truncate ${
                   pnlStats.totalNetGainRs >= 0
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-rose-600 dark:text-rose-400'
@@ -1330,8 +1335,8 @@ export default function App() {
               >
                 {formatInr(pnlStats.totalNetGainRs, true)}
               </div>
-              <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-                Unblocked/Refunded: {formatInr(capitalBreakdown.stageRefundedFreeRs)}
+              <div className="mt-1 text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums leading-snug">
+                Refunded: {formatInr(capitalBreakdown.stageRefundedFreeRs)}
               </div>
             </div>
           </div>
@@ -1410,8 +1415,8 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 px-6 mt-12">
-        <div className="max-w-[1380px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 px-4 sm:px-6 mt-8 mb-[64px] md:mb-0">
+        <div className="max-w-[1380px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 text-xs text-slate-500 dark:text-slate-400 text-center sm:text-left">
           <div>
             AllotDesk · Live InvestorGain GMP, Multi-Account Master &amp; Firebase Cloud Sync
           </div>
@@ -1434,6 +1439,56 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* Fixed Thumb-Friendly Bottom Tab Bar (Mobile only) */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-4 items-center pt-1 pb-safe"
+      >
+        {[
+          {
+            id: 'timeline' as ActiveTab,
+            label: 'Timeline',
+            icon: CalendarDays,
+          },
+          {
+            id: 'ipos' as ActiveTab,
+            label: `IPOs (${ipos.length})`,
+            icon: TrendingUp,
+          },
+          {
+            id: 'applications' as ActiveTab,
+            label: `Applied (${applications.length})`,
+            icon: ClipboardList,
+          },
+          {
+            id: 'accounts' as ActiveTab,
+            label: 'Accounts',
+            icon: Wallet,
+          },
+        ].map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setActiveTab(item.id);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors active:scale-95 ${
+                isActive
+                  ? 'text-blue-600 dark:text-blue-400 font-semibold'
+                  : 'text-slate-500 dark:text-slate-400'
+              }`}
+            >
+              <Icon className="w-5 h-5" strokeWidth={isActive ? 2.25 : 1.75} />
+              <span className="truncate max-w-full px-1">{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       {/* Modals */}
       {activeBatchApplyIpo && (

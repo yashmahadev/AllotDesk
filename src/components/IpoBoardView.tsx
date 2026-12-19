@@ -120,22 +120,22 @@ export const IpoBoardView: React.FC<IpoBoardViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Filter & Action Toolbar */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Phase Segmented Filter */}
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-lg">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
+          {/* Phase Segmented Filter (Swipeable on mobile) */}
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-lg overflow-x-auto no-scrollbar sm:flex-wrap">
             {[
               { id: 'ALL', label: 'All IPOs' },
               { id: 'OPEN', label: 'Open Now' },
               { id: 'UPCOMING', label: 'Upcoming' },
-              { id: 'AWAITING_ALLOTMENT', label: 'Allotment / Refund Phase' },
+              { id: 'AWAITING_ALLOTMENT', label: 'Allotment / Refund' },
               { id: 'ALLOTMENT_AND_LISTED', label: 'Listed' },
             ].map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setPhaseFilter(tab.id as PhaseFilter)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                className={`min-h-[36px] sm:min-h-0 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   phaseFilter === tab.id
                     ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -147,13 +147,13 @@ export const IpoBoardView: React.FC<IpoBoardViewProps> = ({
           </div>
 
           {/* Board Filter (Mainboard / SME) */}
-          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-lg self-start sm:self-auto">
             {(['ALL', 'Mainboard', 'SME'] as const).map((b) => (
               <button
                 key={b}
                 type="button"
                 onClick={() => setBoardFilter(b)}
-                className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                className={`min-h-[36px] sm:min-h-0 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   boardFilter === b
                     ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -165,21 +165,21 @@ export const IpoBoardView: React.FC<IpoBoardViewProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
           <div className="relative flex-1 sm:w-64">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search IPO name, symbol, registrar..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Search IPO, symbol, registrar..."
+              className="w-full min-h-[40px] sm:min-h-0 pl-8 pr-3 py-1.5 text-sm sm:text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
           <button
             type="button"
             onClick={onOpenAddIpo}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3.5 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add IPO</span>
@@ -240,7 +240,7 @@ export const IpoBoardView: React.FC<IpoBoardViewProps> = ({
             return (
               <article
                 key={ipo.id}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4"
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-4"
               >
                 <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                   <div className="space-y-1">
@@ -326,29 +326,31 @@ export const IpoBoardView: React.FC<IpoBoardViewProps> = ({
                   </div>
 
                   {/* Right Action Buttons & Summary Stats */}
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
                     <button
                       type="button"
                       onClick={() => onOpenBatchApply(ipo)}
-                      className="px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                      className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap shrink-0"
                     >
                       {ipoApps.length > 0
-                        ? `Batch Apply / Edit (${ipoApps.length}/${accounts.length} Accounts)`
+                        ? `Manage (${ipoApps.length}/${accounts.length} Applied)`
                         : '+ Apply Across Accounts'}
                     </button>
                     <button
                       type="button"
                       onClick={() => onOpenEditIpo(ipo)}
-                      className="p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800 rounded-lg transition-colors"
+                      className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800 rounded-lg transition-colors"
                       title="Edit IPO dates & details"
+                      aria-label="Edit IPO dates and details"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => onDeleteIpo(ipo.id)}
-                      className="p-2 text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-800 rounded-lg transition-colors"
+                      className="min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-2 text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-800 rounded-lg transition-colors"
                       title="Delete IPO"
+                      aria-label="Delete IPO"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -454,10 +456,99 @@ export const IpoBoardView: React.FC<IpoBoardViewProps> = ({
                   </div>
 
                   {ipoApps.length > 0 && (
-                    <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
-                      <table className="w-full text-left border-collapse">
-                        <thead>
-                          <tr className="bg-slate-50 dark:bg-slate-950/70 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    <>
+                      {/* Mobile Card List */}
+                      <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+                        {ipoApps.map((app) => {
+                          const acc = accountMap.get(app.accountId);
+                          const blockedRs = getApplicationCurrentlyBlockedRs(
+                            app,
+                            ipo
+                          );
+                          const pnl = computeApplicationPnL(app, ipo);
+                          return (
+                            <div
+                              key={app.id}
+                              className="p-3 bg-white dark:bg-slate-900 space-y-2 text-xs"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <div className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+                                    {acc?.nickname || 'Deleted Account'}
+                                  </div>
+                                  <div className="font-mono text-[11px] text-slate-500 truncate">
+                                    {app.upiIdUsed} · {app.category} ·{' '}
+                                    {app.lotsApplied}L
+                                  </div>
+                                </div>
+                                <div className="text-right font-mono tabular-nums shrink-0">
+                                  <div
+                                    className={`font-semibold ${
+                                      blockedRs > 0
+                                        ? 'text-amber-700 dark:text-amber-400'
+                                        : 'text-slate-400'
+                                    }`}
+                                  >
+                                    {blockedRs > 0
+                                      ? formatInr(blockedRs)
+                                      : '₹0'}
+                                  </div>
+                                  {pnl.isAllotted && (
+                                    <div
+                                      className={`text-[11px] font-semibold ${
+                                        pnl.netGainRs >= 0
+                                          ? 'text-emerald-700 dark:text-emerald-400'
+                                          : 'text-rose-600 dark:text-rose-400'
+                                      }`}
+                                    >
+                                      {formatInr(pnl.netGainRs, true)} (
+                                      {pnl.roiPercent >= 0 ? '+' : ''}
+                                      {pnl.roiPercent.toFixed(1)}%)
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                              <select
+                                aria-label="Update status"
+                                value={app.status}
+                                onChange={(e) =>
+                                  onUpdateApplicationStatus(
+                                    app.id,
+                                    e.target.value as ApplicationStatus
+                                  )
+                                }
+                                className="w-full min-h-[38px] px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300"
+                              >
+                                <option value="MANDATE_PENDING">
+                                  Mandate Pending
+                                </option>
+                                <option value="MANDATE_APPROVED">
+                                  Mandate Approved (Blocked)
+                                </option>
+                                <option value="ALLOTTED">Allotted</option>
+                                <option value="NOT_ALLOTTED_REFUND_PENDING">
+                                  Not Allotted (Blocked)
+                                </option>
+                                <option value="REFUNDED">
+                                  Not Allotted (Refunded)
+                                </option>
+                                <option value="LISTED_HOLDING">
+                                  Listed · Holding
+                                </option>
+                                <option value="LISTED_SOLD">
+                                  Listed · Sold
+                                </option>
+                              </select>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Desktop Table */}
+                      <div className="hidden md:block overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+                        <table className="w-full text-left border-collapse">
+                          <thead>
+                            <tr className="bg-slate-50 dark:bg-slate-950/70 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                             <th className="py-2 px-3">Account Nickname</th>
                             <th className="py-2 px-3">UPI ID Used</th>
                             <th className="py-2 px-3">Category · Lots</th>
@@ -577,7 +668,8 @@ export const IpoBoardView: React.FC<IpoBoardViewProps> = ({
                           })}
                         </tbody>
                       </table>
-                    </div>
+                      </div>
+                    </>
                   )}
                 </div>
               </article>

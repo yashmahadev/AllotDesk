@@ -108,38 +108,43 @@ export const AddEditIpoModal: React.FC<AddEditIpoModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-edit-ipo-title"
     >
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl w-full max-w-2xl shadow-xl overflow-hidden my-8">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50">
-          <div>
+      <div className="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-xl w-full max-w-2xl max-h-[92dvh] flex flex-col shadow-xl overflow-hidden">
+        <div className="shrink-0 flex items-start justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50">
+          <div className="min-w-0">
             <h2
               id="add-edit-ipo-title"
-              className="text-base font-bold text-slate-900 dark:text-slate-100"
+              className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 truncate"
             >
               {initialIpo
-                ? `Edit IPO Details & Dates — ${initialIpo.name}`
+                ? `Edit IPO — ${initialIpo.name}`
                 : 'Add Indian Market IPO'}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Track all 5 Indian IPO dates: Open, Close, Allotment, Refund/Unblock, and Listing
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg"
+            className="p-2 -mr-1 min-h-[40px] min-w-[40px] inline-flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg shrink-0"
+            aria-label="Close modal"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form
+          id="add-edit-ipo-form"
+          onSubmit={handleSubmit}
+          className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4 sm:space-y-5"
+        >
           {/* Basic IPO Info */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
             <div className="sm:col-span-2">
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 IPO Company Name *
@@ -150,7 +155,7 @@ export const AddEditIpoModal: React.FC<AddEditIpoModalProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Ather Energy Ltd"
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
+                className="w-full min-h-[40px] sm:min-h-0 px-3 py-2 text-sm sm:text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
               />
             </div>
             <div>
@@ -162,13 +167,13 @@ export const AddEditIpoModal: React.FC<AddEditIpoModalProps> = ({
                 value={symbol}
                 onChange={(e) => setSymbol(e.target.value)}
                 placeholder="e.g. ATHER"
-                className="w-full px-3 py-2 text-xs font-mono uppercase bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
+                className="w-full min-h-[40px] sm:min-h-0 px-3 py-2 text-sm sm:text-xs font-mono uppercase bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
               />
             </div>
           </div>
 
           {/* Board, Price, Lot Size, GMP */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Board Segment
@@ -176,7 +181,7 @@ export const AddEditIpoModal: React.FC<AddEditIpoModalProps> = ({
               <select
                 value={board}
                 onChange={(e) => setBoard(e.target.value as IpoBoardType)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
+                className="w-full min-h-[40px] sm:min-h-0 px-3 py-2 text-sm sm:text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
               >
                 <option value="Mainboard">Mainboard (NSE/BSE)</option>
                 <option value="SME">SME IPO</option>
@@ -184,7 +189,7 @@ export const AddEditIpoModal: React.FC<AddEditIpoModalProps> = ({
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                Cutoff Issue Price (₹) *
+                Issue Price (₹) *
               </label>
               <input
                 type="number"
@@ -194,7 +199,7 @@ export const AddEditIpoModal: React.FC<AddEditIpoModalProps> = ({
                 value={issuePrice}
                 onChange={(e) => setIssuePrice(e.target.value)}
                 placeholder="e.g. 279"
-                className="w-full px-3 py-2 text-xs font-mono tabular-nums bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
+                className="w-full min-h-[40px] sm:min-h-0 px-3 py-2 text-sm sm:text-xs font-mono tabular-nums bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
               />
             </div>
             <div>
@@ -208,7 +213,7 @@ export const AddEditIpoModal: React.FC<AddEditIpoModalProps> = ({
                 value={lotSize}
                 onChange={(e) => setLotSize(e.target.value)}
                 placeholder="e.g. 53"
-                className="w-full px-3 py-2 text-xs font-mono tabular-nums bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
+                className="w-full min-h-[40px] sm:min-h-0 px-3 py-2 text-sm sm:text-xs font-mono tabular-nums bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
               />
             </div>
             <div>
@@ -221,20 +226,20 @@ export const AddEditIpoModal: React.FC<AddEditIpoModalProps> = ({
                 value={gmpRs}
                 onChange={(e) => setGmpRs(e.target.value)}
                 placeholder="e.g. 85"
-                className="w-full px-3 py-2 text-xs font-mono tabular-nums bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
+                className="w-full min-h-[40px] sm:min-h-0 px-3 py-2 text-sm sm:text-xs font-mono tabular-nums bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono tabular-nums">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono tabular-nums">
             <span>
-              1 Retail Lot Amount:{' '}
+              1 Retail Lot:{' '}
               <strong className="text-slate-900 dark:text-slate-100">
                 {formatInr(computedLotAmount)}
               </strong>
             </span>
             <span>
-              Est. Listing Gain / Lot:{' '}
+              Est. Gain / Lot:{' '}
               <strong className="text-emerald-700 dark:text-emerald-400">
                 {formatInr((Number(gmpRs) || 0) * (Number(lotSize) || 0), true)}
               </strong>
@@ -250,13 +255,13 @@ export const AddEditIpoModal: React.FC<AddEditIpoModalProps> = ({
               <button
                 type="button"
                 onClick={() => handleAutoFillStandardTPlus3(openDate)}
-                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline py-1"
               >
-                Auto-fill T+3 dates from Open Date
+                Auto-fill T+3 from Open Date
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <div>
                 <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
                   1. Open Date *
@@ -266,7 +271,7 @@ export const AddEditIpoModal: React.FC<AddEditIpoModalProps> = ({
                   required
                   value={openDate}
                   onChange={(e) => handleAutoFillStandardTPlus3(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
+                  className="w-full min-h-[40px] sm:min-h-0 px-2.5 py-1.5 text-sm sm:text-xs font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
                 />
               </div>
               <div>
@@ -278,7 +283,7 @@ export const AddEditIpoModal: React.FC<AddEditIpoModalProps> = ({
                   required
                   value={closeDate}
                   onChange={(e) => setCloseDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
+                  className="w-full min-h-[40px] sm:min-h-0 px-2.5 py-1.5 text-sm sm:text-xs font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
                 />
               </div>
               <div>
@@ -290,7 +295,7 @@ export const AddEditIpoModal: React.FC<AddEditIpoModalProps> = ({
                   required
                   value={allotmentDate}
                   onChange={(e) => setAllotmentDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
+                  className="w-full min-h-[40px] sm:min-h-0 px-2.5 py-1.5 text-sm sm:text-xs font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
                 />
               </div>
               <div>
@@ -302,10 +307,10 @@ export const AddEditIpoModal: React.FC<AddEditIpoModalProps> = ({
                   required
                   value={refundDate}
                   onChange={(e) => setRefundDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
+                  className="w-full min-h-[40px] sm:min-h-0 px-2.5 py-1.5 text-sm sm:text-xs font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
                 />
               </div>
-              <div>
+              <div className="col-span-2 sm:col-span-1">
                 <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
                   5. Listing Date *
                 </label>
@@ -314,14 +319,14 @@ export const AddEditIpoModal: React.FC<AddEditIpoModalProps> = ({
                   required
                   value={listingDate}
                   onChange={(e) => setListingDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
+                  className="w-full min-h-[40px] sm:min-h-0 px-2.5 py-1.5 text-sm sm:text-xs font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
                 />
               </div>
             </div>
           </div>
 
           {/* Registrar & Actual Listing Price */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 IPO Registrar (For Allotment Check)
@@ -329,7 +334,7 @@ export const AddEditIpoModal: React.FC<AddEditIpoModalProps> = ({
               <select
                 value={registrar}
                 onChange={(e) => setRegistrar(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
+                className="w-full min-h-[40px] sm:min-h-0 px-3 py-2 text-sm sm:text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
               >
                 <option value="Link Intime India">Link Intime India</option>
                 <option value="KFin Technologies">KFin Technologies</option>
@@ -349,27 +354,29 @@ export const AddEditIpoModal: React.FC<AddEditIpoModalProps> = ({
                 value={listingPriceRs}
                 onChange={(e) => setListingPriceRs(e.target.value)}
                 placeholder="Leave blank if not listed yet"
-                className="w-full px-3 py-2 text-xs font-mono tabular-nums bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
+                className="w-full min-h-[40px] sm:min-h-0 px-3 py-2 text-sm sm:text-xs font-mono tabular-nums bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
               />
             </div>
           </div>
-
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 rounded-lg transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-5 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
-            >
-              {initialIpo ? 'Save IPO Changes' : 'Add IPO to Tracker'}
-            </button>
-          </div>
         </form>
+
+        {/* Pinned Footer */}
+        <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 modal-safe-pb bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full sm:w-auto min-h-[42px] sm:min-h-0 px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 rounded-lg transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            form="add-edit-ipo-form"
+            className="w-full sm:w-auto min-h-[42px] sm:min-h-0 px-5 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+          >
+            {initialIpo ? 'Save IPO Changes' : 'Add IPO to Tracker'}
+          </button>
+        </div>
       </div>
     </div>
   );

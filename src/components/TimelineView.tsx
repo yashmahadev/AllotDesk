@@ -226,9 +226,9 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
       {/* 1. Today's Action Radar Strip */}
       <section
         aria-label="Daily IPO Action Radar"
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5"
+        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5"
       >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               Daily Action Checklist · {formatIndianDate(referenceDateIso)}
@@ -237,12 +237,12 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
               Immediate tasks across your accounts and UPI handles for today&apos;s Indian market schedule
             </p>
           </div>
-          <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-400 font-mono tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-400 font-mono tabular-nums">
             <span>Closing Today: {todayActionRadar.closingToday.length}</span>
             <span aria-hidden="true">·</span>
-            <span>Allotment Out Today: {todayActionRadar.allotmentToday.length}</span>
+            <span>Allotment: {todayActionRadar.allotmentToday.length}</span>
             <span aria-hidden="true">·</span>
-            <span>Pending UPI Mandates: {todayActionRadar.pendingMandateApps.length}</span>
+            <span>Pending Mandates: {todayActionRadar.pendingMandateApps.length}</span>
           </div>
         </div>
 
@@ -432,16 +432,16 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
       </section>
 
       {/* 2. Date-Wise Filter Bar & Quick Date Strip */}
-      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-4">
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-4 space-y-3.5 sm:space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          {/* Segmented Phase Filters */}
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-lg">
+          {/* Segmented Phase Filters (Swipeable on mobile) */}
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-lg overflow-x-auto no-scrollbar sm:flex-wrap">
             {[
               { id: 'TODAY_AND_UPCOMING', label: 'Today & Upcoming' },
-              { id: 'ALL', label: 'All Dates (Full History)' },
-              { id: 'OPEN_CLOSE', label: 'Open & Close Dates' },
+              { id: 'ALL', label: 'All Dates' },
+              { id: 'OPEN_CLOSE', label: 'Open & Close' },
               { id: 'ALLOTMENT_REFUND', label: 'Allotment & Refund' },
-              { id: 'LISTING', label: 'Listing Dates' },
+              { id: 'LISTING', label: 'Listing' },
             ].map((tab) => {
               const active = !selectedDateFilter && filterMode === tab.id;
               return (
@@ -452,7 +452,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                     setSelectedDateFilter(null);
                     setFilterMode(tab.id as TimelineFilterMode);
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[36px] sm:min-h-0 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -464,14 +464,14 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
             {/* Toggle only my applied IPOs */}
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+            <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none min-h-[36px] sm:min-h-0">
               <input
                 type="checkbox"
                 checked={onlyMyAppliedIpos}
                 onChange={(e) => setOnlyMyAppliedIpos(e.target.checked)}
-                className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
               />
               <span>Only Applied IPOs</span>
             </label>
@@ -484,7 +484,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search IPO, account, or UPI ID..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full min-h-[40px] sm:min-h-0 pl-8 pr-3 py-1.5 text-sm sm:text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
           </div>
@@ -506,7 +506,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
               </button>
             )}
           </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar snap-x pb-1">
             {distinctDates.map((d) => {
               const isToday = d === referenceDateIso;
               const isSelected = selectedDateFilter === d;
@@ -769,29 +769,216 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
 
                         {/* Account-wise Application Rows for this IPO */}
                         {item.applications.length === 0 ? (
-                          <div className="flex items-center justify-between gap-4 px-4 py-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800/80 text-xs text-slate-500 dark:text-slate-400">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 sm:px-4 py-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800/80 text-xs text-slate-500 dark:text-slate-400">
                             <span>
-                              No accounts logged for {item.ipo.name} yet. Click{' '}
+                              No accounts logged for {item.ipo.name} yet. Tap{' '}
                               <strong className="text-slate-700 dark:text-slate-300">
                                 + Apply from Accounts
                               </strong>{' '}
-                              to tick the accounts &amp; UPI IDs you used.
+                              to select your accounts &amp; UPI IDs.
                             </span>
                             <button
                               type="button"
                               onClick={() => onOpenBatchApply(item.ipo)}
-                              className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0"
+                              className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 self-start sm:self-auto"
                             >
                               Quick Batch Apply →
                             </button>
                           </div>
                         ) : (
-                          <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
-                            <table className="w-full text-left border-collapse">
-                              <thead>
-                                <tr className="bg-slate-50 dark:bg-slate-950/70 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                                  <th className="py-2 px-3">Account Nickname</th>
-                                  <th className="py-2 px-3">UPI ID Used</th>
+                          <>
+                            {/* Mobile Card List */}
+                            <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+                              {item.applications.map((app) => {
+                                const acc = accountMap.get(app.accountId);
+                                const appliedRs = getApplicationAppliedAmountRs(
+                                  app,
+                                  item.ipo
+                                );
+                                const blockedRs =
+                                  getApplicationCurrentlyBlockedRs(
+                                    app,
+                                    item.ipo
+                                  );
+                                const pnl = computeApplicationPnL(
+                                  app,
+                                  item.ipo
+                                );
+                                return (
+                                  <div
+                                    key={app.id}
+                                    className="p-3 bg-white dark:bg-slate-900 space-y-2.5 text-xs"
+                                  >
+                                    <div className="flex items-start justify-between gap-2">
+                                      <div className="min-w-0">
+                                        <div className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+                                          {acc?.nickname || 'Unknown Account'}
+                                        </div>
+                                        <div className="font-mono text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                          {app.upiIdUsed} · {app.category} ·{' '}
+                                          {app.lotsApplied}L
+                                        </div>
+                                      </div>
+                                      <div className="text-right font-mono tabular-nums shrink-0">
+                                        <div className="font-semibold text-slate-900 dark:text-slate-100">
+                                          {formatInr(appliedRs)}
+                                        </div>
+                                        {blockedRs > 0 ? (
+                                          <div className="text-[11px] text-amber-700 dark:text-amber-400">
+                                            Blocked: {formatInr(blockedRs)}
+                                          </div>
+                                        ) : (
+                                          <div className="text-[11px] text-slate-400">
+                                            Unblocked
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                      <span
+                                        className={`font-medium ${
+                                          app.status === 'ALLOTTED' ||
+                                          app.status === 'LISTED_SOLD' ||
+                                          app.status === 'LISTED_HOLDING'
+                                            ? 'text-emerald-700 dark:text-emerald-400'
+                                            : app.status === 'MANDATE_PENDING'
+                                            ? 'text-amber-700 dark:text-amber-400'
+                                            : app.status ===
+                                              'NOT_ALLOTTED_REFUND_PENDING'
+                                            ? 'text-rose-700 dark:text-rose-400'
+                                            : 'text-slate-700 dark:text-slate-300'
+                                        }`}
+                                      >
+                                        {getStatusLabel(app.status)}
+                                      </span>
+                                      {pnl.isAllotted && (
+                                        <span className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
+                                          P&amp;L:{' '}
+                                          {formatInr(pnl.netGainRs, true)} (
+                                          {pnl.roiPercent >= 0 ? '+' : ''}
+                                          {pnl.roiPercent.toFixed(1)}%)
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      {app.status === 'MANDATE_PENDING' && (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            onUpdateApplicationStatus(
+                                              app.id,
+                                              'MANDATE_APPROVED'
+                                            )
+                                          }
+                                          className="flex-1 min-h-[38px] px-3 py-1.5 text-xs font-medium text-emerald-800 dark:text-emerald-200 bg-emerald-100/80 dark:bg-emerald-950/80 rounded-lg"
+                                        >
+                                          Approve Mandate
+                                        </button>
+                                      )}
+                                      {(app.status === 'MANDATE_APPROVED' ||
+                                        item.milestoneType === 'ALLOTMENT') &&
+                                        app.status !== 'ALLOTTED' &&
+                                        app.status !== 'LISTED_SOLD' &&
+                                        app.status !== 'LISTED_HOLDING' && (
+                                          <>
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                onUpdateApplicationStatus(
+                                                  app.id,
+                                                  'ALLOTTED',
+                                                  {
+                                                    lotsAllotted:
+                                                      app.lotsApplied,
+                                                  }
+                                                )
+                                              }
+                                              className="flex-1 min-h-[38px] px-3 py-1.5 text-xs font-medium text-emerald-800 dark:text-emerald-200 bg-emerald-100/80 dark:bg-emerald-950/80 rounded-lg"
+                                            >
+                                              Allotted
+                                            </button>
+                                            {app.status !==
+                                              'NOT_ALLOTTED_REFUND_PENDING' &&
+                                              app.status !== 'REFUNDED' && (
+                                                <button
+                                                  type="button"
+                                                  onClick={() =>
+                                                    onUpdateApplicationStatus(
+                                                      app.id,
+                                                      'NOT_ALLOTTED_REFUND_PENDING',
+                                                      { lotsAllotted: 0 }
+                                                    )
+                                                  }
+                                                  className="flex-1 min-h-[38px] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-lg"
+                                                >
+                                                  Not Allotted
+                                                </button>
+                                              )}
+                                          </>
+                                        )}
+                                      {app.status ===
+                                        'NOT_ALLOTTED_REFUND_PENDING' && (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            onUpdateApplicationStatus(
+                                              app.id,
+                                              'REFUNDED'
+                                            )
+                                          }
+                                          className="flex-1 min-h-[38px] px-3 py-1.5 text-xs font-medium text-blue-800 dark:text-blue-200 bg-blue-100/80 dark:bg-blue-950/80 rounded-lg"
+                                        >
+                                          Confirm Unblocked
+                                        </button>
+                                      )}
+                                      <select
+                                        aria-label="Change status"
+                                        value={app.status}
+                                        onChange={(e) =>
+                                          onUpdateApplicationStatus(
+                                            app.id,
+                                            e.target.value as ApplicationStatus
+                                          )
+                                        }
+                                        className="w-full min-h-[38px] px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300"
+                                      >
+                                        <option value="MANDATE_PENDING">
+                                          Mandate Pending
+                                        </option>
+                                        <option value="MANDATE_APPROVED">
+                                          Mandate Approved
+                                        </option>
+                                        <option value="ALLOTTED">
+                                          Allotted
+                                        </option>
+                                        <option value="NOT_ALLOTTED_REFUND_PENDING">
+                                          Not Allotted (Blocked)
+                                        </option>
+                                        <option value="REFUNDED">
+                                          Not Allotted (Refunded)
+                                        </option>
+                                        <option value="LISTED_HOLDING">
+                                          Listed · Holding
+                                        </option>
+                                        <option value="LISTED_SOLD">
+                                          Listed · Sold
+                                        </option>
+                                      </select>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+
+                            {/* Desktop Table */}
+                            <div className="hidden md:block overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+                              <table className="w-full text-left border-collapse">
+                                <thead>
+                                  <tr className="bg-slate-50 dark:bg-slate-950/70 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                    <th className="py-2 px-3">Account Nickname</th>
+                                    <th className="py-2 px-3">UPI ID Used</th>
                                   <th className="py-2 px-3">Category &amp; Lots</th>
                                   <th className="py-2 px-3 text-right">
                                     Applied / Blocked ₹
@@ -1004,7 +1191,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                                 })}
                               </tbody>
                             </table>
-                          </div>
+                            </div>
+                          </>
                         )}
                       </div>
                     );
