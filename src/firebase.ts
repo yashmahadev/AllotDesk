@@ -9,6 +9,7 @@ import {
 } from 'firebase/auth';
 import {
   getFirestore,
+  initializeFirestore,
   doc,
   getDoc,
   getDocFromServer,
@@ -33,7 +34,23 @@ import {
 import { getTodayIso } from './data/seedData';
 
 const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+
+function initDb() {
+  try {
+    return initializeFirestore(
+      app,
+      {
+        experimentalAutoDetectLongPolling: true,
+        ignoreUndefinedProperties: true,
+      },
+      firebaseConfig.firestoreDatabaseId
+    );
+  } catch {
+    return getFirestore(app, firebaseConfig.firestoreDatabaseId);
+  }
+}
+
+export const db = initDb();
 export const auth = getAuth(app);
 
 export enum OperationType {
@@ -93,14 +110,32 @@ export function handleFirestoreError(
 }
 
 async function testConnection() {
+  if (
+    !firebaseConfig.projectId ||
+    !firebaseConfig.apiKey ||
+    !firebaseConfig.firestoreDatabaseId
+  ) {
+    console.error('Please check your Firebase configuration.');
+    return;
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    console.warn('Device is offline; Firestore will sync when reconnected.');
+    return;
+  }
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
-    if (
-      error instanceof Error &&
-      error.message.includes('the client is offline')
-    ) {
-      console.error('Please check your Firebase configuration.');
+    if (error instanceof Error) {
+      const msg = error.message.toLowerCase();
+      if (msg.includes('permission') || msg.includes('insufficient')) {
+        // Expected because /test/connection is denied by security rules; confirms backend is reachable.
+        return;
+      }
+      if (msg.includes('the client is offline')) {
+        console.warn(
+          'Firestore could not reach the backend yet; continuing in offline mode until connected.'
+        );
+      }
     }
   }
 }

@@ -50,11 +50,15 @@ import {
   UpiMasterItem,
 } from './types/ipo';
 import {
+  areIposDuplicate,
   computeApplicationPnL,
   computeCapitalStageBreakdown,
   computeUpiBlockedSummaries,
+  deduplicateIposWithRemap,
   exportApplicationsToCsv,
   formatInr,
+  mergeDuplicateIpoRecords,
+  remapApplicationsIpoIds,
 } from './utils/ipoCalculations';
 import { fetchLiveIpoGmpWithFallback } from './utils/liveInvestorGain';
 
@@ -71,7 +75,7 @@ const STORAGE_KEYS = {
 };
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('timeline');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('ipos');
   const [referenceDateIso, setReferenceDateIso] = useState<string>(() =>
     getTodayIso()
   );
@@ -140,31 +144,37 @@ export default function App() {
     }
   );
 
-  const [ipos, setIpos] = useState<IpoEvent[]>(() => {
+  const initialHydrated = useMemo(() => {
+    let rawIpos: IpoEvent[] = initialSeed.ipos;
+    let rawApps: IpoApplication[] = initialSeed.applications;
     try {
-      const raw = localStorage.getItem(STORAGE_KEYS.IPOS);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
+      const savedIpos = localStorage.getItem(STORAGE_KEYS.IPOS);
+      if (savedIpos) {
+        const parsed = JSON.parse(savedIpos);
+        if (Array.isArray(parsed)) rawIpos = parsed;
       }
     } catch {
       // fallback
     }
-    return initialSeed.ipos;
-  });
+    try {
+      const savedApps = localStorage.getItem(STORAGE_KEYS.APPLICATIONS);
+      if (savedApps) {
+        const parsed = JSON.parse(savedApps);
+        if (Array.isArray(parsed)) rawApps = parsed;
+      }
+    } catch {
+      // fallback
+    }
+    const { ipos: cleanIpos, idRemap } = deduplicateIposWithRemap(rawIpos);
+    const cleanApps = remapApplicationsIpoIds(rawApps, idRemap);
+    return { cleanIpos, cleanApps };
+  }, [initialSeed]);
 
-  const [applications, setApplications] = useState<IpoApplication[]>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEYS.APPLICATIONS);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch {
-      // fallback
-    }
-    return initialSeed.applications;
-  });
+  const [ipos, setIpos] = useState<IpoEvent[]>(() => initialHydrated.cleanIpos);
+
+  const [applications, setApplications] = useState<IpoApplication[]>(
+    () => initialHydrated.cleanApps
+  );
 
   // Firebase Auth & Real-time Cloud Sync state
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -299,31 +309,16 @@ export default function App() {
             setAccounts(items);
           },
           onCustomIposChange: (cloudIpos) => {
-            setIpos((prevIpos) => {
-              const cloudMap = new Map(cloudIpos.map((c) => [c.id, c]));
-              const updatedExisting = prevIpos.map((existing) => {
-                const cloudMatch = cloudMap.get(existing.id);
-                if (!cloudMatch) return existing;
-                cloudMap.delete(existing.id);
-                return {
-                  ...existing,
-                  ...cloudMatch,
-                  // Preserve live InvestorGain fields if existing was live-synced
-                  gmpRs: existing.isLiveSynced
-                    ? existing.gmpRs
-                    : cloudMatch.gmpRs,
-                  gmpPercent: existing.gmpPercent,
-                  subscription: existing.subscription,
-                  ipoSizeCr: existing.ipoSizeCr,
-                  peRatio: existing.peRatio,
-                  gmpUpdatedOn: existing.gmpUpdatedOn,
-                  reportUrl: existing.reportUrl,
-                  isLiveSynced: existing.isLiveSynced,
-                };
-              });
-              const remainingCloudIpos = Array.from(cloudMap.values());
-              return [...remainingCloudIpos, ...updatedExisting];
-            });
+            const { ipos: cleanIpos, idRemap } = deduplicateIposWithRemap([
+              ...iposRef.current,
+              ...cloudIpos,
+            ]);
+            setIpos(cleanIpos);
+            if (Object.keys(idRemap).length > 0) {
+              setApplications((prevApps) =>
+                remapApplicationsIpoIds(prevApps, idRemap)
+              );
+            }
           },
           onApplicationsChange: (items) => {
             setApplications(items);
@@ -383,64 +378,23 @@ export default function App() {
         const liveList: IpoEvent[] = Array.isArray(data?.ipos) ? data.ipos : [];
 
         if (liveList.length > 0) {
-          setIpos((prevIpos) => {
-            const normalizeName = (s: string) =>
-              s
-                .toLowerCase()
-                .replace(/\b(ltd|limited|india|ipo|sme|nse|bse)\b/g, '')
-                .replace(/[^a-z0-9]/g, '');
-
-            const updatedPrev = prevIpos.map((existing) => {
-              const normExisting = normalizeName(existing.name);
-              const match = liveList.find(
-                (live) =>
-                  live.id === existing.id ||
-                  (existing.investorGainId &&
-                    live.investorGainId === existing.investorGainId) ||
-                  normalizeName(live.name) === normExisting
-              );
-
-              if (!match) return existing;
-
-              return {
-                ...existing,
-                investorGainId: match.investorGainId,
-                issuePrice: match.issuePrice || existing.issuePrice,
-                lotSize: match.lotSize || existing.lotSize,
-                gmpRs: match.gmpRs,
-                gmpPercent: match.gmpPercent,
-                subscription: match.subscription,
-                ipoSizeCr: match.ipoSizeCr,
-                peRatio: match.peRatio,
-                openDate: match.openDate || existing.openDate,
-                closeDate: match.closeDate || existing.closeDate,
-                allotmentDate: match.allotmentDate || existing.allotmentDate,
-                refundDate: match.refundDate || existing.refundDate,
-                listingDate: match.listingDate || existing.listingDate,
-                gmpUpdatedOn: match.gmpUpdatedOn,
-                reportUrl: match.reportUrl,
-                isLiveSynced: true,
-              };
-            });
-
-            const existingIds = new Set(updatedPrev.map((i) => i.id));
-            const existingNormNames = new Set(
-              updatedPrev.map((i) => normalizeName(i.name))
+          const normalizedLive = liveList.map((live) => ({
+            ...live,
+            isLiveSynced: true,
+          }));
+          const {
+            ipos: cleanIpos,
+            idRemap,
+          } = deduplicateIposWithRemap([
+            ...normalizedLive,
+            ...iposRef.current,
+          ]);
+          setIpos(cleanIpos);
+          if (Object.keys(idRemap).length > 0) {
+            setApplications((prevApps) =>
+              remapApplicationsIpoIds(prevApps, idRemap)
             );
-
-            const newlyDiscovered = liveList
-              .filter(
-                (live) =>
-                  !existingIds.has(live.id) &&
-                  !existingNormNames.has(normalizeName(live.name))
-              )
-              .map((live) => ({
-                ...live,
-                isLiveSynced: true,
-              }));
-
-            return [...newlyDiscovered, ...updatedPrev];
-          });
+          }
 
           const fetchedDate = data.fetchedAt
             ? new Date(data.fetchedAt)
@@ -877,13 +831,30 @@ export default function App() {
       }
       showToast(`Updated ${ipoData.name}`);
     } else {
-      const created: IpoEvent = {
+      const candidate: IpoEvent = {
         ...ipoData,
         id: `ipo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       };
-      setIpos((prev) => [created, ...prev]);
+      const duplicateMatch = iposRef.current.find((existing) =>
+        areIposDuplicate(existing, candidate)
+      );
+      if (duplicateMatch) {
+        const merged = mergeDuplicateIpoRecords(duplicateMatch, {
+          ...candidate,
+          id: duplicateMatch.id,
+        });
+        setIpos((prev) =>
+          prev.map((i) => (i.id === duplicateMatch.id ? merged : i))
+        );
+        if (currentUser) {
+          runCloudSync(saveCustomIpoEventToCloud(currentUser.uid, merged));
+        }
+        showToast(`${ipoData.name} already exists — updated existing entry`);
+        return;
+      }
+      setIpos((prev) => [candidate, ...prev]);
       if (currentUser) {
-        runCloudSync(saveCustomIpoEventToCloud(currentUser.uid, created));
+        runCloudSync(saveCustomIpoEventToCloud(currentUser.uid, candidate));
       }
       showToast(`Added ${ipoData.name} to tracker`);
     }
@@ -998,8 +969,10 @@ export default function App() {
         if (typeof parsed.customTotalCapitalRs === 'number') {
           setCustomTotalCapitalRs(parsed.customTotalCapitalRs);
         }
-        setIpos(parsed.ipos);
-        setApplications(parsed.applications);
+        const { ipos: cleanIpos, idRemap } = deduplicateIposWithRemap(parsed.ipos);
+        const cleanApps = remapApplicationsIpoIds(parsed.applications, idRemap);
+        setIpos(cleanIpos);
+        setApplications(cleanApps);
 
         if (currentUser) {
           const uid = currentUser.uid;
@@ -1016,7 +989,7 @@ export default function App() {
           for (const a of parsed.accounts) {
             runCloudSync(saveAccountProfileToCloud(uid, a));
           }
-          for (const appItem of parsed.applications) {
+          for (const appItem of cleanApps) {
             runCloudSync(saveIpoApplicationToCloud(uid, appItem));
           }
         }
@@ -1054,7 +1027,7 @@ export default function App() {
           href="#top"
           onClick={(e) => {
             e.preventDefault();
-            setActiveTab('timeline');
+            setActiveTab('ipos');
           }}
           className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
         >
@@ -1065,17 +1038,6 @@ export default function App() {
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400">
           <button
             type="button"
-            onClick={() => setActiveTab('timeline')}
-            className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
-              activeTab === 'timeline'
-                ? 'border-blue-600 text-slate-900 dark:text-white font-semibold'
-                : 'border-transparent hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            Date Timeline
-          </button>
-          <button
-            type="button"
             onClick={() => setActiveTab('ipos')}
             className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
               activeTab === 'ipos'
@@ -1083,7 +1045,18 @@ export default function App() {
                 : 'border-transparent hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            Live IPO Board ({ipos.length})
+            IPO List ({ipos.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('timeline')}
+            className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
+              activeTab === 'timeline'
+                ? 'border-blue-600 text-slate-900 dark:text-white font-semibold'
+                : 'border-transparent hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            Date Schedule
           </button>
           <button
             type="button"
@@ -1473,14 +1446,14 @@ export default function App() {
       >
         {[
           {
-            id: 'timeline' as ActiveTab,
-            label: 'Timeline',
-            icon: CalendarDays,
-          },
-          {
             id: 'ipos' as ActiveTab,
             label: 'IPOs',
             icon: TrendingUp,
+          },
+          {
+            id: 'timeline' as ActiveTab,
+            label: 'Schedule',
+            icon: CalendarDays,
           },
           {
             id: 'applications' as ActiveTab,

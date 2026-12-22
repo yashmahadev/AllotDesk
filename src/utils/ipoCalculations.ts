@@ -1392,3 +1392,165 @@ export function exportAnalyticsLeaderboardToCsv(summary: AnalyticsSummary): stri
 
   return [headers.map(escapeCsv).join(','), ...rows.map((r) => r.join(','))].join('\n');
 }
+
+export function normalizeIpoName(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(
+      /\b(ltd|limited|private|pvt|india|indian|ipo|sme|nse|bse|mainboard|upcoming|open|close|listed)\b/g,
+      ' '
+    )
+    .replace(/[^a-z0-9]/g, '')
+    .trim();
+}
+
+function daysBetweenIso(a: string, b: string): number {
+  if (!a || !b || !/^\d{4}-\d{2}-\d{2}$/.test(a) || !/^\d{4}-\d{2}-\d{2}$/.test(b)) {
+    return 0;
+  }
+  const t1 = new Date(`${a}T00:00:00Z`).getTime();
+  const t2 = new Date(`${b}T00:00:00Z`).getTime();
+  return Math.abs(Math.round((t1 - t2) / (1000 * 60 * 60 * 24)));
+}
+
+function isGenericRegistrar(registrar?: string): boolean {
+  if (!registrar) return true;
+  const r = registrar.trim().toLowerCase();
+  return (
+    r === '' ||
+    r === '—' ||
+    r === 'link intime / kfintech' ||
+    r === 'bigshare / link intime'
+  );
+}
+
+export function areIposDuplicate(a: IpoEvent, b: IpoEvent): boolean {
+  if (a.id === b.id) return true;
+  if (
+    a.investorGainId &&
+    b.investorGainId &&
+    a.investorGainId > 0 &&
+    a.investorGainId === b.investorGainId
+  ) {
+    return true;
+  }
+
+  const normA = normalizeIpoName(a.name);
+  const normB = normalizeIpoName(b.name);
+  if (normA.length >= 3 && normA === normB) {
+    // Allow re-IPOs only if open dates are more than 90 days apart
+    if (a.openDate && b.openDate && daysBetweenIso(a.openDate, b.openDate) > 90) {
+      return false;
+    }
+    return true;
+  }
+
+  return false;
+}
+
+export function mergeDuplicateIpoRecords(primary: IpoEvent, secondary: IpoEvent): IpoEvent {
+  // Prefer the record that carries live InvestorGain ID & canonical ig-* id
+  const keepPrimaryAsBase =
+    (primary.isLiveSynced && !secondary.isLiveSynced) ||
+    (Boolean(primary.investorGainId) && !secondary.investorGainId) ||
+    (primary.id.startsWith('ig-') && !secondary.id.startsWith('ig-'));
+
+  const live = primary.isLiveSynced ? primary : secondary.isLiveSynced ? secondary : primary;
+  const base = keepPrimaryAsBase ? primary : secondary;
+  const other = keepPrimaryAsBase ? secondary : primary;
+
+  const registrar = !isGenericRegistrar(base.registrar)
+    ? base.registrar
+    : !isGenericRegistrar(other.registrar)
+    ? other.registrar
+    : base.registrar || other.registrar;
+
+  return {
+    ...other,
+    ...base,
+    id: base.id,
+    investorGainId: live.investorGainId || base.investorGainId || other.investorGainId,
+    issuePrice: live.issuePrice || base.issuePrice || other.issuePrice,
+    lotSize: live.lotSize || base.lotSize || other.lotSize,
+    gmpRs: live.isLiveSynced ? live.gmpRs : base.gmpRs || other.gmpRs,
+    gmpPercent: live.isLiveSynced ? live.gmpPercent : base.gmpPercent ?? other.gmpPercent,
+    subscription:
+      live.subscription && live.subscription !== '—'
+        ? live.subscription
+        : base.subscription || other.subscription,
+    ipoSizeCr: live.ipoSizeCr || base.ipoSizeCr || other.ipoSizeCr,
+    peRatio: live.peRatio || base.peRatio || other.peRatio,
+    registrar,
+    openDate: live.openDate || base.openDate || other.openDate,
+    closeDate: live.closeDate || base.closeDate || other.closeDate,
+    allotmentDate: live.allotmentDate || base.allotmentDate || other.allotmentDate,
+    refundDate: live.refundDate || base.refundDate || other.refundDate,
+    listingDate: live.listingDate || base.listingDate || other.listingDate,
+    listingPriceRs: base.listingPriceRs || other.listingPriceRs,
+    gmpUpdatedOn: live.gmpUpdatedOn || base.gmpUpdatedOn || other.gmpUpdatedOn,
+    reportUrl: live.reportUrl || base.reportUrl || other.reportUrl,
+    isLiveSynced: Boolean(base.isLiveSynced || other.isLiveSynced),
+  };
+}
+
+export function deduplicateIposWithRemap(rawIpos: IpoEvent[]): {
+  ipos: IpoEvent[];
+  idRemap: Record<string, string>;
+  removedCount: number;
+} {
+  const unique: IpoEvent[] = [];
+  const idRemap: Record<string, string> = {};
+  let removedCount = 0;
+
+  for (const candidate of rawIpos) {
+    if (!candidate || !candidate.name?.trim()) continue;
+    const matchIdx = unique.findIndex((existing) => areIposDuplicate(existing, candidate));
+    if (matchIdx === -1) {
+      unique.push(candidate);
+    } else {
+      removedCount += 1;
+      const existing = unique[matchIdx];
+      const merged = mergeDuplicateIpoRecords(existing, candidate);
+      if (existing.id !== merged.id) {
+        idRemap[existing.id] = merged.id;
+      }
+      if (candidate.id !== merged.id) {
+        idRemap[candidate.id] = merged.id;
+      }
+      unique[matchIdx] = merged;
+    }
+  }
+
+  return { ipos: unique, idRemap, removedCount };
+}
+
+export function remapApplicationsIpoIds(
+  apps: IpoApplication[],
+  idRemap: Record<string, string>
+): IpoApplication[] {
+  const entries = Object.keys(idRemap);
+  if (entries.length === 0) return apps;
+
+  const seenByIpoAccount = new Set<string>();
+  const result: IpoApplication[] = [];
+
+  for (const app of apps) {
+    let targetIpoId = app.ipoId;
+    const visited = new Set<string>();
+    while (idRemap[targetIpoId] && !visited.has(targetIpoId)) {
+      visited.add(targetIpoId);
+      targetIpoId = idRemap[targetIpoId];
+    }
+
+    const dedupeKey = `${targetIpoId}::${app.accountId}`;
+    if (seenByIpoAccount.has(dedupeKey)) {
+      continue;
+    }
+    seenByIpoAccount.add(dedupeKey);
+    result.push(targetIpoId === app.ipoId ? app : { ...app, ipoId: targetIpoId });
+  }
+
+  return result;
+}
+

@@ -234,7 +234,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
               Daily Action Checklist · {formatIndianDate(referenceDateIso)}
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              Immediate tasks across your accounts and UPI handles for today&apos;s Indian market schedule
+              Grouped by event date — each IPO appears on its Open, Close, Allotment, Refund &amp; Listing dates. For a single clean list, use IPO List.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-400 font-mono tabular-nums">

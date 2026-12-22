@@ -253,7 +253,34 @@ function parseReportRowsToIpos(
     });
   }
 
-  return parsedIpos;
+  const seenIds = new Set<string>();
+  const seenIgIds = new Set<number>();
+  const seenNameKeys = new Set<string>();
+  const uniqueIpos: ParsedLiveIpo[] = [];
+
+  for (const item of parsedIpos) {
+    const normName = item.name
+      .toLowerCase()
+      .replace(/\([^)]*\)/g, ' ')
+      .replace(
+        /\b(ltd|limited|private|pvt|india|indian|ipo|sme|nse|bse|mainboard)\b/g,
+        ' '
+      )
+      .replace(/[^a-z0-9]/g, '')
+      .trim();
+    const nameKey = `${normName}|${item.openDate.slice(0, 7)}`;
+
+    if (seenIds.has(item.id)) continue;
+    if (item.investorGainId > 0 && seenIgIds.has(item.investorGainId)) continue;
+    if (normName.length >= 3 && seenNameKeys.has(nameKey)) continue;
+
+    seenIds.add(item.id);
+    if (item.investorGainId > 0) seenIgIds.add(item.investorGainId);
+    if (normName.length >= 3) seenNameKeys.add(nameKey);
+    uniqueIpos.push(item);
+  }
+
+  return uniqueIpos;
 }
 
 async function fetchLiveInvestorGainGmp(): Promise<ParsedLiveIpo[]> {
